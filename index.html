@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Villa Seraya — Luxury Private Villa, Goa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --gold: #C5A059;
+      --sand: #E6BE8A;
+      --glass: rgba(15,23,42,0.55);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--navy); color: #fff; font-family: 'Inter', sans-serif; font-weight: 300; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--navy); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 0 4rem; height: 80px;
+      display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(15,23,42,0.65);
+      border-bottom: 1px solid rgba(197,160,89,0.12);
+      transition: background 0.4s;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem; font-weight: 600;
+      color: var(--gold); letter-spacing: 0.06em; text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Inter', sans-serif; font-size: 0.78rem;
+      font-weight: 400; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,0.7); text-decoration: none;
+      transition: color 0.3s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--gold); transform: scaleX(0);
+      transform-origin: left; transition: transform 0.35s ease;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+    .nav-links a.active { color: var(--gold); }
+    .nav-book {
+      background: transparent; border: 1px solid var(--gold);
+      color: var(--gold); padding: 0.55rem 1.6rem;
+      font-family: 'Inter', sans-serif; font-size: 0.75rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.35s; text-decoration: none;
+    }
+    .nav-book:hover { background: var(--gold); color: var(--navy); }
+
+    /* HERO */
+    .hero {
+      position: relative; height: 100vh; min-height: 700px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1920&q=90');
+      background-size: cover; background-position: center;
+      transform: scale(1.08); will-change: transform;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(15,23,42,0.82) 0%,
+        rgba(15,23,42,0.55) 50%,
+        rgba(15,23,42,0.75) 100%
+      );
+    }
+    .hero-overlay-anim {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 60%, var(--navy) 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 0 1.5rem;
+      max-width: 900px;
+    }
+    .hero-eyebrow {
+      font-family: 'Inter', sans-serif; font-size: 0.72rem;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.8rem;
+      opacity: 0;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      font-weight: 500; line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: #fff; margin-bottom: 1.8rem;
+    }
+    .hero-title em { font-style: italic; color: var(--sand); }
+    .hero-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 300; font-style: italic;
+      color: rgba(255,255,255,0.72); margin-bottom: 3rem;
+      letter-spacing: 0.02em; line-height: 1.7;
+    }
+    .hero-buttons { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--gold); color: var(--navy);
+      padding: 0.9rem 2.5rem; font-family: 'Inter', sans-serif;
+      font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      text-decoration: none; border: 1px solid var(--gold);
+      transition: all 0.35s; display: inline-block;
+    }
+    .btn-primary:hover { background: var(--sand); border-color: var(--sand); }
+    .btn-outline {
+      background: transparent; color: #fff;
+      padding: 0.9rem 2.5rem; font-family: 'Inter', sans-serif;
+      font-size: 0.75rem; font-weight: 400;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.35);
+      transition: all 0.35s; display: inline-block;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+    .scroll-line {
+      width: 1px; height: 50px; background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    /* SECTION SHARED */
+    section { padding: 8rem 4rem; }
+    .section-eyebrow {
+      font-family: 'Inter', sans-serif; font-size: 0.68rem;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.2rem; display: block;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 500; line-height: 1.15;
+      color: #fff; margin-bottom: 1.6rem;
+    }
+    .section-title em { font-style: italic; color: var(--sand); }
+    .section-divider {
+      width: 60px; height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin-bottom: 2rem;
+    }
+    .section-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem; line-height: 1.85;
+      color: rgba(255,255,255,0.65); font-weight: 300;
+      max-width: 560px;
+    }
+
+    /* ABOUT */
+    .about-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6rem; align-items: center;
+    }
+    .about-image-wrap {
+      position: relative; overflow: hidden;
+    }
+    .about-image-wrap img {
+      width: 100%; aspect-ratio: 3/4; object-fit: cover;
+      transition: transform 0.8s ease;
+      display: block;
+    }
+    .about-image-wrap:hover img { transform: scale(1.04); }
+    .about-image-accent {
+      position: absolute; top: -20px; right: -20px;
+      width: 120px; height: 120px;
+      border: 1px solid rgba(197,160,89,0.25);
+      pointer-events: none;
+    }
+    .about-image-accent2 {
+      position: absolute; bottom: -20px; left: -20px;
+      width: 80px; height: 80px;
+      border: 1px solid rgba(197,160,89,0.2);
+      pointer-events: none;
+    }
+    .about-stat-row {
+      display: flex; gap: 2.5rem; margin-top: 2.5rem; flex-wrap: wrap;
+    }
+    .about-stat .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; font-weight: 500; color: var(--gold);
+    }
+    .about-stat .lbl {
+      font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(255,255,255,0.45); margin-top: 0.2rem;
+    }
+
+    /* AMENITIES */
+    .amenities-section {
+      background: linear-gradient(180deg, var(--navy) 0%, #0a1020 100%);
+      position: relative; overflow: hidden;
+    }
+    .amenities-section::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+    .amenities-header { text-align: center; max-width: 600px; margin: 0 auto 5rem; }
+    .amenities-header .section-divider { margin: 0 auto 2rem; }
+    .amenities-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5px; background: rgba(197,160,89,0.08);
+    }
+    .amenity-card {
+      background: #0F172A; padding: 3rem 2.5rem;
+      display: flex; flex-direction: column; align-items: flex-start;
+      transition: background 0.4s;
+      cursor: default;
+    }
+    .amenity-card:hover { background: rgba(197,160,89,0.06); }
+    .amenity-icon {
+      width: 48px; height: 48px; margin-bottom: 1.8rem;
+      color: var(--gold);
+    }
+    .amenity-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem; font-weight: 500;
+      color: #fff; margin-bottom: 0.8rem;
+    }
+    .amenity-card p {
+      font-size: 0.85rem; line-height: 1.7;
+      color: rgba(255,255,255,0.5); font-weight: 300;
+    }
+
+    /* EXPERIENCE */
+    .experience-section { background: var(--navy); }
+    .experience-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px; margin-top: 5rem;
+    }
+    .exp-item {
+      position: relative; overflow: hidden;
+      aspect-ratio: 3/4; cursor: pointer;
+    }
+    .exp-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .exp-item:hover img { transform: scale(1.06); }
+    .exp-item-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(15,23,42,0.9) 0%, rgba(15,23,42,0.1) 60%);
+      transition: opacity 0.4s;
+    }
+    .exp-item-content {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 2.5rem 2rem;
+    }
+    .exp-item-content span {
+      display: block; font-size: 0.65rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem;
+    }
+    .exp-item-content h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 500; color: #fff; margin-bottom: 0.6rem;
+    }
+    .exp-item-content p {
+      font-size: 0.85rem; color: rgba(255,255,255,0.6); line-height: 1.6;
+      transform: translateY(10px); opacity: 0;
+      transition: all 0.4s ease;
+    }
+    .exp-item:hover .exp-item-content p { transform: translateY(0); opacity: 1; }
+
+    /* CTA */
+    .cta-section {
+      text-align: center; padding: 10rem 4rem;
+      position: relative; overflow: hidden;
+    }
+    .cta-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1920&q=85');
+      background-size: cover; background-position: center;
+      filter: brightness(0.25);
+    }
+    .cta-content { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+    .cta-content .section-title { font-size: clamp(2.2rem, 4vw, 3.5rem); }
+    .cta-content .section-body { margin: 0 auto 3rem; text-align: center; max-width: 480px; font-size: 1.1rem; }
+
+    /* FOOTER */
+    footer {
+      background: #080e1a;
+      border-top: 1px solid rgba(197,160,89,0.1);
+      padding: 5rem 4rem 3rem;
+    }
+    .footer-grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 4rem;
+    }
+    .footer-brand .nav-logo { display: block; margin-bottom: 1.2rem; font-size: 1.3rem; }
+    .footer-brand p {
+      font-size: 0.85rem; line-height: 1.7; color: rgba(255,255,255,0.4);
+      max-width: 280px;
+    }
+    .footer-col h4 {
+      font-family: 'Inter', sans-serif; font-size: 0.68rem;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.5rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.8rem; }
+    .footer-col ul li a {
+      font-size: 0.85rem; color: rgba(255,255,255,0.45);
+      text-decoration: none; transition: color 0.3s;
+    }
+    .footer-col ul li a:hover { color: var(--sand); }
+    .footer-bottom {
+      max-width: 1280px; margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-bottom p { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      nav { padding: 0 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 5rem 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .experience-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .hero-title { font-size: 2.6rem; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    /* GSAP init states */
+    .fade-up { opacity: 0; transform: translateY(40px); }
+    .fade-in { opacity: 0; }
+    .line-reveal { overflow: hidden; }
+    .line-inner { display: block; transform: translateY(100%); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="nav-logo">Villa Seraya</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="rooms.html">Rooms</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-book">Reserve</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-overlay-anim"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="heroEyebrow">North Goa · Private Estate</p>
+    <h1 class="hero-title" id="heroTitle">
+      A Private <em>Luxury</em><br>Escape in Goa
+    </h1>
+    <p class="hero-sub fade-up" id="heroSub">Experience tranquility, elegance, and tropical luxury.</p>
+    <div class="hero-buttons fade-up" id="heroBtns">
+      <a href="rooms.html" class="btn-primary">View Rooms</a>
+      <a href="contact.html" class="btn-outline">Book Your Stay</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section style="background:var(--navy); padding-top: 9rem; padding-bottom: 9rem;">
+  <div class="about-grid">
+    <div class="about-image-wrap fade-in">
+      <div class="about-image-accent"></div>
+      <div class="about-image-accent2"></div>
+      <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&q=85" alt="Villa interior" loading="lazy"/>
+    </div>
+    <div>
+      <span class="section-eyebrow fade-up">The Villa</span>
+      <h2 class="section-title fade-up">Where Stillness Meets <em>Splendour</em></h2>
+      <div class="section-divider fade-up"></div>
+      <p class="section-body fade-up">
+        Nestled among swaying palms and ancient laterite stone, Villa Seraya is a sanctuary built for those who seek the extraordinary. Every corner whispers of quiet indulgence — curated interiors, a private infinity pool that dissolves into the horizon, and the unhurried rhythm of Goa at its most serene.
+      </p>
+      <p class="section-body fade-up" style="margin-top:1.2rem;">
+        This is not simply a villa. It is a private world — one where the jungle meets the sea, and every moment is yours entirely.
+      </p>
+      <div class="about-stat-row">
+        <div class="about-stat fade-up">
+          <div class="num">5</div>
+          <div class="lbl">Suites</div>
+        </div>
+        <div class="about-stat fade-up">
+          <div class="num">4</div>
+          <div class="lbl">Acre Estate</div>
+        </div>
+        <div class="about-stat fade-up">
+          <div class="num">∞</div>
+          <div class="lbl">Privacy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AMENITIES -->
+<section class="amenities-section">
+  <div class="amenities-header">
+    <span class="section-eyebrow fade-up">Curated Comforts</span>
+    <h2 class="section-title fade-up">Every Detail, <em>Considered</em></h2>
+    <div class="section-divider"></div>
+    <p class="section-body fade-up" style="margin:0 auto; text-align:center;">
+      From sunrise to candlelit evening, Villa Seraya provides everything you need and nothing you don't.
+    </p>
+  </div>
+  <div class="amenities-grid">
+    <div class="amenity-card fade-up">
+      <svg class="amenity-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707.707M6.343 6.343l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <h3>Infinity Pool</h3>
+      <p>A temperature-controlled infinity pool overlooking the tropical canopy, open sunrise to midnight.</p>
+    </div>
+    <div class="amenity-card fade-up">
+      <svg class="amenity-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+      </svg>
+      <h3>Ocean Views</h3>
+      <p>Panoramic views of the Arabian Sea from your suite, the pool deck, and the dining terrace.</p>
+    </div>
+    <div class="amenity-card fade-up">
+      <svg class="amenity-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+      </svg>
+      <h3>Luxury Suites</h3>
+      <p>Five individually designed suites dressed in handwoven linens, teak, and soft ambient lighting.</p>
+    </div>
+    <div class="amenity-card fade-up">
+      <svg class="amenity-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+      </svg>
+      <h3>Private Chef</h3>
+      <p>A dedicated chef crafts daily menus with locally-sourced Goan produce, spices, and fresh seafood.</p>
+    </div>
+    <div class="amenity-card fade-up">
+      <svg class="amenity-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+      <h3>High-Speed Internet</h3>
+      <p>Fibre-optic connectivity throughout the estate — for when the world must briefly intrude.</p>
+    </div>
+    <div class="amenity-card fade-up">
+      <svg class="amenity-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+      </svg>
+      <h3>Spa & Wellness</h3>
+      <p>In-villa ayurvedic treatments, yoga pavilion, and daily sunset meditation by the pool garden.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCES -->
+<section class="experience-section">
+  <div style="max-width:1280px; margin:0 auto;">
+    <span class="section-eyebrow fade-up">Curated Moments</span>
+    <h2 class="section-title fade-up">The Art of <em>Living Well</em></h2>
+  </div>
+  <div class="experience-grid">
+    <div class="exp-item fade-in">
+      <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=85" alt="Pool" loading="lazy"/>
+      <div class="exp-item-overlay"></div>
+      <div class="exp-item-content">
+        <span>Morning</span>
+        <h3>Poolside Serenity</h3>
+        <p>Begin each morning floating in silence, surrounded by the sound of wind through the palms.</p>
+      </div>
+    </div>
+    <div class="exp-item fade-in">
+      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=85" alt="Beach" loading="lazy"/>
+      <div class="exp-item-overlay"></div>
+      <div class="exp-item-content">
+        <span>Afternoon</span>
+        <h3>Private Beach Excursions</h3>
+        <p>Your concierge arranges secluded beach access, sunset boat rides, and coastal exploration.</p>
+      </div>
+    </div>
+    <div class="exp-item fade-in">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=85" alt="Dining" loading="lazy"/>
+      <div class="exp-item-overlay"></div>
+      <div class="exp-item-content">
+        <span>Evening</span>
+        <h3>Private Dining Under Stars</h3>
+        <p>Multi-course dinners on the garden terrace, lit by candlelight as the ocean breeze arrives.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="cta-content">
+    <span class="section-eyebrow fade-up" style="display:block; margin-bottom:1.2rem;">Your Retreat Awaits</span>
+    <h2 class="section-title fade-up">Begin Your <em>Story</em> Here</h2>
+    <p class="section-body fade-up" style="text-align:center; margin:0 auto 3rem;">
+      Availability is limited and exclusively private. Enquire today to secure your dates at Villa Seraya.
+    </p>
+    <div class="fade-up">
+      <a href="contact.html" class="btn-primary">Check Availability</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo">Villa Seraya</a>
+      <p>A private luxury estate nestled in the lush northern reaches of Goa. Where stillness is the greatest luxury of all.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Our Rooms</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Experience</h4>
+      <ul>
+        <li><a href="#">Dining</a></li>
+        <li><a href="#">Wellness & Spa</a></li>
+        <li><a href="#">Concierge</a></li>
+        <li><a href="#">Events</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+        <li><a href="mailto:stay@villaseraya.com">stay@villaseraya.com</a></li>
+        <li><a href="#">Anjuna, North Goa</a></li>
+        <li><a href="#">India 403509</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Villa Seraya. All rights reserved.</p>
+    <p>Crafted with care by <span style="color:var(--gold)">Adsprint</span></p>
+  </div>
+</footer>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Parallax hero
+  gsap.to("#heroBg", {
+    yPercent: 25,
+    ease: "none",
+    scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: true }
+  });
+
+  // Hero entrance
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  tl.to("#heroEyebrow", { opacity: 1, y: 0, duration: 1, delay: 0.3 })
+    .from("#heroTitle", { opacity: 0, y: 60, duration: 1.2 }, "-=0.4")
+    .to("#heroSub", { opacity: 1, y: 0, duration: 1 }, "-=0.5")
+    .to("#heroBtns", { opacity: 1, y: 0, duration: 0.9 }, "-=0.5");
+
+  // Scroll fade-ups
+  gsap.utils.toArray(".fade-up").forEach(el => {
+    gsap.to(el, {
+      opacity: 1, y: 0, duration: 0.9, ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" }
+    });
+  });
+
+  gsap.utils.toArray(".fade-in").forEach(el => {
+    gsap.to(el, {
+      opacity: 1, duration: 1.1, ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none none" }
+    });
+  });
+
+  // Staggered amenity cards
+  gsap.utils.toArray(".amenity-card").forEach((card, i) => {
+    gsap.fromTo(card, { opacity: 0, y: 50 }, {
+      opacity: 1, y: 0, duration: 0.8, delay: i * 0.08, ease: "power2.out",
+      scrollTrigger: { trigger: card, start: "top 90%", toggleActions: "play none none none" }
+    });
+  });
+</script>
+</body>
+  </html>
