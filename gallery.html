@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rooms & Suites — Villa Seraya, Goa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root { --navy:#0F172A; --gold:#C5A059; --sand:#E6BE8A; }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--navy); color:#fff; font-family:'Inter',sans-serif; font-weight:300; overflow-x:hidden; }
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--navy); }
+    ::-webkit-scrollbar-thumb { background:var(--gold); border-radius:2px; }
+
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:0 4rem; height:80px;
+      display:flex; align-items:center; justify-content:space-between;
+      backdrop-filter:blur(20px) saturate(180%);
+      -webkit-backdrop-filter:blur(20px) saturate(180%);
+      background:rgba(15,23,42,0.65);
+      border-bottom:1px solid rgba(197,160,89,0.12);
+    }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:1.45rem; font-weight:600; color:var(--gold); letter-spacing:0.06em; text-decoration:none; }
+    .nav-links { display:flex; gap:2.5rem; list-style:none; }
+    .nav-links a { font-size:0.78rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.7); text-decoration:none; transition:color 0.3s; position:relative; }
+    .nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; right:0; height:1px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform 0.35s ease; }
+    .nav-links a:hover { color:var(--gold); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform:scaleX(1); }
+    .nav-links a.active { color:var(--gold); }
+    .nav-book { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:0.55rem 1.6rem; font-size:0.75rem; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; transition:all 0.35s; text-decoration:none; }
+    .nav-book:hover { background:var(--gold); color:var(--navy); }
+
+    /* PAGE HERO */
+    .page-hero {
+      height: 55vh; min-height: 420px;
+      position: relative; display: flex; align-items: flex-end;
+      padding: 0 4rem 5rem; overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=85');
+      background-size: cover; background-position: center 40%;
+      transform: scale(1.05);
+    }
+    .page-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(15,23,42,1) 0%, rgba(15,23,42,0.5) 60%, rgba(15,23,42,0.3) 100%);
+    }
+    .page-hero-content { position: relative; z-index: 2; }
+    .page-hero-content span { font-size:0.7rem; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:1rem; }
+    .page-hero-content h1 { font-family:'Playfair Display',serif; font-size:clamp(2.5rem,5vw,4.5rem); font-weight:500; line-height:1.1; }
+    .page-hero-content h1 em { font-style:italic; color:var(--sand); }
+
+    /* ROOMS */
+    .rooms-section { padding: 7rem 4rem; max-width: 1400px; margin: 0 auto; }
+    .rooms-intro { max-width: 600px; margin-bottom: 6rem; }
+    .section-eyebrow { font-size:0.68rem; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:1.2rem; }
+    .section-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,3.5vw,3rem); font-weight:500; line-height:1.15; color:#fff; margin-bottom:1.6rem; }
+    .section-title em { font-style:italic; color:var(--sand); }
+    .section-body { font-family:'Cormorant Garamond',serif; font-size:1.1rem; line-height:1.85; color:rgba(255,255,255,0.6); }
+
+    /* ROOM CARDS */
+    .room-card {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0; margin-bottom: 2px;
+      background: #0a1020;
+      overflow: hidden;
+      opacity: 0; transform: translateY(50px);
+    }
+    .room-card.reverse { direction: rtl; }
+    .room-card.reverse > * { direction: ltr; }
+    .room-img-wrap {
+      position: relative; overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+    .room-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94);
+      display: block;
+    }
+    .room-card:hover .room-img-wrap img { transform: scale(1.05); }
+    .room-badge {
+      position: absolute; top: 2rem; left: 2rem;
+      background: var(--gold); color: var(--navy);
+      font-size: 0.6rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.4rem 1rem;
+    }
+    .room-info {
+      padding: 4rem;
+      display: flex; flex-direction: column; justify-content: center;
+      border: 1px solid rgba(197,160,89,0.07);
+    }
+    .room-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem; font-weight: 400;
+      color: rgba(197,160,89,0.08); line-height: 1;
+      margin-bottom: -1.5rem;
+    }
+    .room-type {
+      font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.8rem;
+    }
+    .room-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem,2.5vw,2.2rem); font-weight: 500;
+      color: #fff; margin-bottom: 1.2rem;
+    }
+    .room-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem; line-height: 1.8;
+      color: rgba(255,255,255,0.6); margin-bottom: 2rem;
+    }
+    .room-amenities {
+      display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2.5rem;
+    }
+    .room-amenity-tag {
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.12);
+      padding: 0.35rem 0.9rem;
+    }
+    .room-footer {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    }
+    .room-price .from { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+    .room-price .amount { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--gold); }
+    .room-price .night { font-size: 0.75rem; color: rgba(255,255,255,0.35); }
+    .btn-room {
+      background: transparent; border: 1px solid var(--gold);
+      color: var(--gold); padding: 0.7rem 1.8rem;
+      font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+      text-decoration: none; transition: all 0.35s; display: inline-block;
+    }
+    .btn-room:hover { background: var(--gold); color: var(--navy); }
+
+    /* SUITE FEATURES */
+    .features-bar {
+      background: #080e1a;
+      border-top: 1px solid rgba(197,160,89,0.1);
+      border-bottom: 1px solid rgba(197,160,89,0.1);
+      padding: 4rem;
+    }
+    .features-bar-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 2rem; text-align: center;
+    }
+    .feat-item .feat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem; color: var(--gold); font-weight: 500;
+    }
+    .feat-item .feat-label {
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(255,255,255,0.45); margin-top: 0.5rem;
+    }
+
+    /* FOOTER */
+    footer { background:#080e1a; border-top:1px solid rgba(197,160,89,0.1); padding:5rem 4rem 3rem; }
+    .footer-grid { max-width:1280px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; margin-bottom:4rem; }
+    .footer-brand .nav-logo { display:block; margin-bottom:1.2rem; font-size:1.3rem; }
+    .footer-brand p { font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); max-width:280px; }
+    .footer-col h4 { font-size:0.68rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); margin-bottom:1.5rem; }
+    .footer-col ul { list-style:none; }
+    .footer-col ul li { margin-bottom:0.8rem; }
+    .footer-col ul li a { font-size:0.85rem; color:rgba(255,255,255,0.45); text-decoration:none; transition:color 0.3s; }
+    .footer-col ul li a:hover { color:var(--sand); }
+    .footer-bottom { max-width:1280px; margin:0 auto; padding-top:2rem; border-top:1px solid rgba(255,255,255,0.07); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+    .footer-bottom p { font-size:0.75rem; color:rgba(255,255,255,0.25); }
+
+    @media(max-width:900px) {
+      nav { padding:0 1.5rem; }
+      .nav-links { display:none; }
+      .page-hero { padding:0 1.5rem 3rem; }
+      .rooms-section { padding:5rem 1.5rem; }
+      .room-card, .room-card.reverse { grid-template-columns:1fr; direction:ltr; }
+      .room-info { padding:2.5rem; }
+      .features-bar { padding:3rem 1.5rem; }
+      .features-bar-inner { grid-template-columns:1fr 1fr; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+    }
+    @media(max-width:600px) {
+      .features-bar-inner { grid-template-columns:1fr 1fr; }
+      .footer-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Villa Seraya</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="rooms.html" class="active">Rooms</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-book">Reserve</a>
+</nav>
+
+<div class="page-hero" id="pageHero">
+  <div class="page-hero-bg" id="pageHeroBg"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-content">
+    <span>Accommodation</span>
+    <h1>Suites & <em>Sanctuaries</em></h1>
+  </div>
+</div>
+
+<section style="background:var(--navy); padding:0;">
+  <div class="features-bar">
+    <div class="features-bar-inner">
+      <div class="feat-item fade-up">
+        <div class="feat-num">5</div>
+        <div class="feat-label">Luxury Suites</div>
+      </div>
+      <div class="feat-item fade-up">
+        <div class="feat-num">4★</div>
+        <div class="feat-label">Rating</div>
+      </div>
+      <div class="feat-item fade-up">
+        <div class="feat-num">24/7</div>
+        <div class="feat-label">Butler Service</div>
+      </div>
+      <div class="feat-item fade-up">
+        <div class="feat-num">∞</div>
+        <div class="feat-label">Exclusivity</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rooms-section">
+    <div class="rooms-intro">
+      <span class="section-eyebrow">Your Suite</span>
+      <h2 class="section-title">Spaces Designed for <em>Deepest Rest</em></h2>
+      <p class="section-body">Each suite at Villa Seraya is a study in considered luxury — crafted with heritage materials, bathed in natural light, and conceived around the idea of absolute privacy.</p>
+    </div>
+
+    <!-- ROOM 1 -->
+    <div class="room-card" id="room1">
+      <div class="room-img-wrap">
+        <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1000&q=85" alt="The Seraya Suite" loading="lazy"/>
+        <div class="room-badge">Signature</div>
+      </div>
+      <div class="room-info">
+        <div class="room-number">01</div>
+        <div class="room-type">Master Suite</div>
+        <h2 class="room-name">The Seraya Suite</h2>
+        <p class="room-desc">Our crown jewel. A 180 sq.m haven with a private plunge pool, an open-air rain shower framed by frangipani, and a four-poster bed draped in Egyptian cotton. The ocean whispers through floor-to-ceiling teak shutters at dusk.</p>
+        <div class="room-amenities">
+          <span class="room-amenity-tag">Private Plunge Pool</span>
+          <span class="room-amenity-tag">Ocean View</span>
+          <span class="room-amenity-tag">King Bed</span>
+          <span class="room-amenity-tag">Butler Service</span>
+          <span class="room-amenity-tag">Rain Shower</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <div class="from">From</div>
+            <span class="amount">₹45,000</span><span class="night"> / night</span>
+          </div>
+          <a href="contact.html" class="btn-room">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM 2 -->
+    <div class="room-card reverse" id="room2">
+      <div class="room-img-wrap">
+        <img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?w=1000&q=85" alt="Palm Garden Suite" loading="lazy"/>
+        <div class="room-badge">Garden</div>
+      </div>
+      <div class="room-info">
+        <div class="room-number">02</div>
+        <div class="room-type">Garden Suite</div>
+        <h2 class="room-name">The Palm Garden Suite</h2>
+        <p class="room-desc">Immersed in a private garden of traveller's palms and birds of paradise, this suite opens entirely onto a walled courtyard. Whitewashed walls meet rattan furniture and polished cement floors in a meditative composition of light and shade.</p>
+        <div class="room-amenities">
+          <span class="room-amenity-tag">Garden Courtyard</span>
+          <span class="room-amenity-tag">Daybed</span>
+          <span class="room-amenity-tag">King Bed</span>
+          <span class="room-amenity-tag">Claw-Foot Bath</span>
+          <span class="room-amenity-tag">Outdoor Shower</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <div class="from">From</div>
+            <span class="amount">₹35,000</span><span class="night"> / night</span>
+          </div>
+          <a href="contact.html" class="btn-room">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM 3 -->
+    <div class="room-card" id="room3">
+      <div class="room-img-wrap">
+        <img src="https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=1000&q=85" alt="Horizon Loft" loading="lazy"/>
+        <div class="room-badge">Sea View</div>
+      </div>
+      <div class="room-info">
+        <div class="room-number">03</div>
+        <div class="room-type">Loft Suite</div>
+        <h2 class="room-name">The Horizon Loft</h2>
+        <p class="room-desc">Perched on the upper level of the villa's northern wing, the Horizon Loft commands sweeping views of the Arabian Sea. A double-height ceiling, a bespoke mezzanine reading nook, and a private terrace make this a suite for quiet contemplation.</p>
+        <div class="room-amenities">
+          <span class="room-amenity-tag">Sea View Terrace</span>
+          <span class="room-amenity-tag">Mezzanine</span>
+          <span class="room-amenity-tag">King Bed</span>
+          <span class="room-amenity-tag">Clawfoot Bath</span>
+          <span class="room-amenity-tag">Espresso Bar</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <div class="from">From</div>
+            <span class="amount">₹38,000</span><span class="night"> / night</span>
+          </div>
+          <a href="contact.html" class="btn-room">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM 4 -->
+    <div class="room-card reverse" id="room4">
+      <div class="room-img-wrap">
+        <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1000&q=85" alt="The Jungle Retreat" loading="lazy"/>
+        <div class="room-badge">Jungle</div>
+      </div>
+      <div class="room-info">
+        <div class="room-number">04</div>
+        <div class="room-type">Forest Suite</div>
+        <h2 class="room-name">The Jungle Retreat</h2>
+        <p class="room-desc">A suite that belongs entirely to nature. Walls of glass open onto ancient jackfruit trees and the chorus of birds at dawn. Designed with raw teak, hammered brass, and woven bamboo — this is luxury without detachment from the wild.</p>
+        <div class="room-amenities">
+          <span class="room-amenity-tag">Forest Views</span>
+          <span class="room-amenity-tag">Glass Walls</span>
+          <span class="room-amenity-tag">Queen Bed</span>
+          <span class="room-amenity-tag">Hammock Terrace</span>
+          <span class="room-amenity-tag">Outdoor Bath</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <div class="from">From</div>
+            <span class="amount">₹28,000</span><span class="night"> / night</span>
+          </div>
+          <a href="contact.html" class="btn-room">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM 5 -->
+    <div class="room-card" id="room5">
+      <div class="room-img-wrap">
+        <img src="https://images.unsplash.com/photo-1505693314120-0d443867891c?w=1000&q=85" alt="The Ivory Studio" loading="lazy"/>
+        <div class="room-badge">Studio</div>
+      </div>
+      <div class="room-info">
+        <div class="room-number">05</div>
+        <div class="room-type">Deluxe Studio</div>
+        <h2 class="room-name">The Ivory Studio</h2>
+        <p class="room-desc">Intimate, refined, and entirely self-contained. The Ivory Studio is ideal for solo travellers or couples seeking a serene base from which to explore Goa. Crisp ivory linens, a marble bathroom, and private patio create an understated elegance.</p>
+        <div class="room-amenities">
+          <span class="room-amenity-tag">Private Patio</span>
+          <span class="room-amenity-tag">Marble Bath</span>
+          <span class="room-amenity-tag">Queen Bed</span>
+          <span class="room-amenity-tag">Kitchenette</span>
+          <span class="room-amenity-tag">Pool Access</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <div class="from">From</div>
+            <span class="amount">₹22,000</span><span class="night"> / night</span>
+          </div>
+          <a href="contact.html" class="btn-room">Enquire</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo">Villa Seraya</a>
+      <p>A private luxury estate nestled in the lush northern reaches of Goa. Where stillness is the greatest luxury of all.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Our Rooms</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Experience</h4>
+      <ul>
+        <li><a href="#">Dining</a></li>
+        <li><a href="#">Wellness & Spa</a></li>
+        <li><a href="#">Concierge</a></li>
+        <li><a href="#">Events</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+        <li><a href="mailto:stay@villaseraya.com">stay@villaseraya.com</a></li>
+        <li><a href="#">Anjuna, North Goa</a></li>
+        <li><a href="#">India 403509</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Villa Seraya. All rights reserved.</p>
+    <p>Crafted with care by <span style="color:var(--gold)">Adsprint</span></p>
+  </div>
+</footer>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.to("#pageHeroBg", {
+    yPercent: 20, ease: "none",
+    scrollTrigger: { trigger: "#pageHero", start: "top top", end: "bottom top", scrub: true }
+  });
+
+  gsap.utils.toArray(".fade-up").forEach(el => {
+    gsap.from(el, {
+      opacity: 0, y: 30, duration: 0.9, ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none none" }
+    });
+  });
+
+  ["#room1","#room2","#room3","#room4","#room5"].forEach((id, i) => {
+    gsap.to(id, {
+      opacity: 1, y: 0, duration: 1, ease: "power3.out",
+      scrollTrigger: { trigger: id, start: "top 85%", toggleActions: "play none none none" }
+    });
+  });
+</script>
+</body>
+</html>
