@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gallery — Villa Seraya, Goa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root { --navy:#0F172A; --gold:#C5A059; --sand:#E6BE8A; }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--navy); color:#fff; font-family:'Inter',sans-serif; font-weight:300; overflow-x:hidden; }
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--navy); }
+    ::-webkit-scrollbar-thumb { background:var(--gold); border-radius:2px; }
+
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:0 4rem; height:80px;
+      display:flex; align-items:center; justify-content:space-between;
+      backdrop-filter:blur(20px) saturate(180%);
+      -webkit-backdrop-filter:blur(20px) saturate(180%);
+      background:rgba(15,23,42,0.65);
+      border-bottom:1px solid rgba(197,160,89,0.12);
+    }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:1.45rem; font-weight:600; color:var(--gold); letter-spacing:0.06em; text-decoration:none; }
+    .nav-links { display:flex; gap:2.5rem; list-style:none; }
+    .nav-links a { font-size:0.78rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.7); text-decoration:none; transition:color 0.3s; position:relative; }
+    .nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; right:0; height:1px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform 0.35s ease; }
+    .nav-links a:hover { color:var(--gold); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform:scaleX(1); }
+    .nav-links a.active { color:var(--gold); }
+    .nav-book { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:0.55rem 1.6rem; font-size:0.75rem; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; transition:all 0.35s; text-decoration:none; }
+    .nav-book:hover { background:var(--gold); color:var(--navy); }
+
+    /* PAGE HERO */
+    .page-hero {
+      height: 55vh; min-height: 420px;
+      position: relative; display: flex; align-items: flex-end;
+      padding: 0 4rem 5rem; overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1540541338537-1220059e4395?w=1920&q=85');
+      background-size: cover; background-position: center 35%;
+      transform: scale(1.05);
+    }
+    .page-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(15,23,42,1) 0%, rgba(15,23,42,0.45) 60%, rgba(15,23,42,0.25) 100%);
+    }
+    .page-hero-content { position: relative; z-index: 2; }
+    .page-hero-content span { font-size:0.7rem; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:1rem; }
+    .page-hero-content h1 { font-family:'Playfair Display',serif; font-size:clamp(2.5rem,5vw,4.5rem); font-weight:500; line-height:1.1; }
+    .page-hero-content h1 em { font-style:italic; color:var(--sand); }
+
+    /* GALLERY */
+    .gallery-section { padding: 7rem 4rem; }
+    .gallery-header { max-width: 1280px; margin: 0 auto 4rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem; }
+    .gallery-header-left span { font-size:0.68rem; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:1.2rem; }
+    .gallery-header-left h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3vw,2.8rem); font-weight:500; line-height:1.15; }
+    .gallery-header-left h2 em { font-style:italic; color:var(--sand); }
+
+    /* FILTER TABS */
+    .gallery-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-btn {
+      font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+      padding: 0.5rem 1.2rem; border: 1px solid rgba(255,255,255,0.15);
+      background: transparent; color: rgba(255,255,255,0.5);
+      cursor: pointer; transition: all 0.3s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--gold); color: var(--gold);
+    }
+    .filter-btn.active { background: rgba(197,160,89,0.08); }
+
+    /* MASONRY */
+    .masonry-grid {
+      max-width: 1280px; margin: 0 auto;
+      columns: 3; column-gap: 4px;
+    }
+    .masonry-item {
+      break-inside: avoid; margin-bottom: 4px;
+      position: relative; overflow: hidden;
+      cursor: pointer;
+      opacity: 0; transform: translateY(30px);
+    }
+    .masonry-item img {
+      width: 100%; display: block;
+      transition: transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .masonry-item:hover img { transform: scale(1.06); }
+    .masonry-item-overlay {
+      position: absolute; inset: 0;
+      background: rgba(15,23,42,0.65);
+      opacity: 0; transition: opacity 0.4s ease;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 0.5rem;
+    }
+    .masonry-item:hover .masonry-item-overlay { opacity: 1; }
+    .masonry-item-overlay span {
+      font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .masonry-item-overlay p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-style: italic; color: #fff;
+    }
+
+    /* LIGHTBOX */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(8,14,26,0.97);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lightbox-img {
+      max-width: 90vw; max-height: 85vh;
+      object-fit: contain;
+      transform: scale(0.92);
+      transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .lightbox.open .lightbox-img { transform: scale(1); }
+    .lightbox-close {
+      position: absolute; top: 2rem; right: 2rem;
+      width: 44px; height: 44px;
+      border: 1px solid rgba(197,160,89,0.4);
+      background: transparent; color: var(--gold);
+      font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .lightbox-close:hover { background: var(--gold); color: var(--navy); }
+    .lightbox-caption {
+      position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%);
+      text-align: center;
+    }
+    .lightbox-caption span { font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold); }
+    .lightbox-caption p { font-family:'Playfair Display',serif; font-size:1.1rem; font-style:italic; margin-top:0.3rem; }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 50px; height: 50px;
+      border: 1px solid rgba(197,160,89,0.3);
+      background: transparent; color: var(--gold);
+      font-size: 1.4rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .lightbox-nav:hover { background: rgba(197,160,89,0.15); }
+    .lightbox-prev { left: 2rem; }
+    .lightbox-next { right: 2rem; }
+
+    /* FOOTER */
+    footer { background:#080e1a; border-top:1px solid rgba(197,160,89,0.1); padding:5rem 4rem 3rem; }
+    .footer-grid { max-width:1280px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; margin-bottom:4rem; }
+    .footer-brand .nav-logo { display:block; margin-bottom:1.2rem; font-size:1.3rem; }
+    .footer-brand p { font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); max-width:280px; }
+    .footer-col h4 { font-size:0.68rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); margin-bottom:1.5rem; }
+    .footer-col ul { list-style:none; }
+    .footer-col ul li { margin-bottom:0.8rem; }
+    .footer-col ul li a { font-size:0.85rem; color:rgba(255,255,255,0.45); text-decoration:none; transition:color 0.3s; }
+    .footer-col ul li a:hover { color:var(--sand); }
+    .footer-bottom { max-width:1280px; margin:0 auto; padding-top:2rem; border-top:1px solid rgba(255,255,255,0.07); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+    .footer-bottom p { font-size:0.75rem; color:rgba(255,255,255,0.25); }
+
+    @media(max-width:900px) {
+      nav { padding:0 1.5rem; }
+      .nav-links { display:none; }
+      .page-hero { padding:0 1.5rem 3rem; }
+      .gallery-section { padding:5rem 1.5rem; }
+      .masonry-grid { columns:2; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+    }
+    @media(max-width:600px) {
+      .masonry-grid { columns:1; }
+      .footer-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Villa Seraya</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="rooms.html">Rooms</a></li>
+    <li><a href="gallery.html" class="active">Gallery</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-book">Reserve</a>
+</nav>
+
+<div class="page-hero" id="pageHero">
+  <div class="page-hero-bg" id="pageHeroBg"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-content">
+    <span>Visual Journal</span>
+    <h1>The <em>Gallery</em></h1>
+  </div>
+</div>
+
+<section class="gallery-section">
+  <div class="gallery-header">
+    <div class="gallery-header-left">
+      <span>Every Frame, A Memory</span>
+      <h2>Scenes from <em>Villa Seraya</em></h2>
+    </div>
+    <div class="gallery-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="exterior">Exterior</button>
+      <button class="filter-btn" data-filter="interior">Interiors</button>
+      <button class="filter-btn" data-filter="pool">Pool</button>
+      <button class="filter-btn" data-filter="nature">Nature</button>
+    </div>
+  </div>
+
+  <div class="masonry-grid" id="masonryGrid">
+    <div class="masonry-item" data-category="exterior" data-title="The Villa" data-caption="Exterior">
+      <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=700&q=85" alt="Villa Exterior" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Exterior</span><p>The Villa</p></div>
+    </div>
+    <div class="masonry-item" data-category="pool" data-title="Infinity Pool" data-caption="Pool">
+      <img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=700&q=85" alt="Infinity Pool" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Pool</span><p>Infinity Edge</p></div>
+    </div>
+    <div class="masonry-item" data-category="interior" data-title="The Living Room" data-caption="Interiors">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=700&q=85" alt="Living Room" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Interiors</span><p>The Living Room</p></div>
+    </div>
+    <div class="masonry-item" data-category="nature" data-title="Sunset at Goa" data-caption="Nature">
+      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=700&q=85" alt="Sunset" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Nature</span><p>Golden Hour</p></div>
+    </div>
+    <div class="masonry-item" data-category="interior" data-title="The Master Suite" data-caption="Interiors">
+      <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=700&q=85" alt="Master Suite" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Interiors</span><p>The Master Suite</p></div>
+    </div>
+    <div class="masonry-item" data-category="exterior" data-title="Garden Path" data-caption="Exterior">
+      <img src="https://images.unsplash.com/photo-1540541338537-1220059e4395?w=700&q=85" alt="Garden" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Exterior</span><p>Garden Path</p></div>
+    </div>
+    <div class="masonry-item" data-category="pool" data-title="Evening Swim" data-caption="Pool">
+      <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=700&q=85" alt="Pool evening" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Pool</span><p>Evening Swim</p></div>
+    </div>
+    <div class="masonry-item" data-category="interior" data-title="The Bathroom" data-caption="Interiors">
+      <img src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=700&q=85" alt="Bathroom" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Interiors</span><p>The Spa Bath</p></div>
+    </div>
+    <div class="masonry-item" data-category="nature" data-title="Palm Canopy" data-caption="Nature">
+      <img src="https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=700&q=85" alt="Palms" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Nature</span><p>Palm Canopy</p></div>
+    </div>
+    <div class="masonry-item" data-category="exterior" data-title="Villa at Night" data-caption="Exterior">
+      <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=700&q=85" alt="Villa night" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Exterior</span><p>Villa at Dusk</p></div>
+    </div>
+    <div class="masonry-item" data-category="interior" data-title="Dining Terrace" data-caption="Interiors">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&q=85" alt="Dining" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Interiors</span><p>Dining Terrace</p></div>
+    </div>
+    <div class="masonry-item" data-category="nature" data-title="Arabian Sea" data-caption="Nature">
+      <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=700&q=85" alt="Sea" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Nature</span><p>Arabian Sea</p></div>
+    </div>
+    <div class="masonry-item" data-category="interior" data-title="Garden Suite" data-caption="Interiors">
+      <img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?w=700&q=85" alt="Garden Suite" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Interiors</span><p>Garden Suite</p></div>
+    </div>
+    <div class="masonry-item" data-category="pool" data-title="Pool Deck" data-caption="Pool">
+      <img src="https://images.unsplash.com/photo-1563911302283-d2bc129e7570?w=700&q=85" alt="Pool deck" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Pool</span><p>Pool Deck</p></div>
+    </div>
+    <div class="masonry-item" data-category="nature" data-title="Tropical Dawn" data-caption="Nature">
+      <img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=700&q=85" alt="Tropical" loading="lazy"/>
+      <div class="masonry-item-overlay"><span>Nature</span><p>Tropical Dawn</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev">‹</button>
+  <img class="lightbox-img" id="lightboxImg" src="" alt=""/>
+  <button class="lightbox-nav lightbox-next" id="lightboxNext">›</button>
+  <div class="lightbox-caption">
+    <span id="lightboxCaption"></span>
+    <p id="lightboxTitle"></p>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo">Villa Seraya</a>
+      <p>A private luxury estate nestled in the lush northern reaches of Goa. Where stillness is the greatest luxury of all.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Our Rooms</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Experience</h4>
+      <ul>
+        <li><a href="#">Dining</a></li>
+        <li><a href="#">Wellness & Spa</a></li>
+        <li><a href="#">Concierge</a></li>
+        <li><a href="#">Events</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+        <li><a href="mailto:stay@villaseraya.com">stay@villaseraya.com</a></li>
+        <li><a href="#">Anjuna, North Goa</a></li>
+        <li><a href="#">India 403509</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Villa Seraya. All rights reserved.</p>
+    <p>Crafted with care by <span style="color:var(--gold)">Adsprint</span></p>
+  </div>
+</footer>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.to("#pageHeroBg", {
+    yPercent: 20, ease: "none",
+    scrollTrigger: { trigger: "#pageHero", start: "top top", end: "bottom top", scrub: true }
+  });
+
+  const items = document.querySelectorAll(".masonry-item");
+  items.forEach((item, i) => {
+    gsap.to(item, {
+      opacity: 1, y: 0, duration: 0.8,
+      delay: (i % 3) * 0.12,
+      ease: "power2.out",
+      scrollTrigger: { trigger: item, start: "top 92%", toggleActions: "play none none none" }
+    });
+  });
+
+  // Filter
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.dataset.filter;
+      items.forEach(item => {
+        if (filter === "all" || item.dataset.category === filter) {
+          gsap.to(item, { opacity: 1, scale: 1, duration: 0.4 });
+          item.style.display = "";
+        } else {
+          gsap.to(item, { opacity: 0, scale: 0.95, duration: 0.3, onComplete: () => { item.style.display = "none"; } });
+        }
+      });
+    });
+  });
+
+  // Lightbox
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxTitle = document.getElementById("lightboxTitle");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  let currentIndex = 0;
+  let visibleItems = [];
+
+  function openLightbox(index) {
+    visibleItems = [...items].filter(i => i.style.display !== "none");
+    currentIndex = index;
+    const item = visibleItems[currentIndex];
+    lightboxImg.src = item.querySelector("img").src;
+    lightboxTitle.textContent = item.dataset.title;
+    lightboxCaption.textContent = item.dataset.caption;
+    lightbox.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  items.forEach((item, i) => {
+    item.addEventListener("click", () => openLightbox(i));
+  });
+
+  document.getElementById("lightboxClose").addEventListener("click", () => {
+    lightbox.classList.remove("open");
+    document.body.style.overflow = "";
+  });
+
+  document.getElementById("lightboxNext").addEventListener("click", () => {
+    currentIndex = (currentIndex + 1) % visibleItems.length;
+    const item = visibleItems[currentIndex];
+    gsap.fromTo(lightboxImg, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.4 });
+    lightboxImg.src = item.querySelector("img").src;
+    lightboxTitle.textContent = item.dataset.title;
+    lightboxCaption.textContent = item.dataset.caption;
+  });
+
+  document.getElementById("lightboxPrev").addEventListener("click", () => {
+    currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
+    const item = visibleItems[currentIndex];
+    gsap.fromTo(lightboxImg, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 });
+    lightboxImg.src = item.querySelector("img").src;
+    lightboxTitle.textContent = item.dataset.title;
+    lightboxCaption.textContent = item.dataset.caption;
+  });
+
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) {
+      lightbox.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "ArrowRight") document.getElementById("lightboxNext").click();
+    if (e.key === "ArrowLeft") document.getElementById("lightboxPrev").click();
+    if (e.key === "Escape") { lightbox.classList.remove("open"); document.body.style.overflow = ""; }
+  });
+</script>
+</body>
+</html>
